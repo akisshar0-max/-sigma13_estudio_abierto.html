@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="theme-color" content="#040609">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="SIGMA-13 Estudio">
+    <title>SIGMA-13 Estudio Abierto | Juego, Órgano, Infografías y Audios</title>
+
+    <!-- Ícono SVG de alto contraste negro + dorado + azul -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23040609'/%3E%3Crect x='8' y='8' width='112' height='112' rx='22' fill='none' stroke='%23F59E0B' stroke-width='6'/%3E%3Ctext x='64' y='78' text-anchor='middle' fill='%23FBBF24' font-family='monospace' font-weight='bold' font-size='44'%3E%CE%A313%3C/text%3E%3C/svg%3E">
+    <link rel="manifest" id="pwa-manifest-link">
+
+    <!-- Tipografías Inter y JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Iconos Phosphor -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        s13: {
+                            black: '#040609',
+                            panel: '#0B111E',
+                            border: '#1B2E4B',
+                            blue: '#0284C7',
+                            blueBright: '#38BDF8',
+                            blueDark: '#0369A1',
+                            gold: '#F59E0B',
+                            goldBright: '#FBBF24',
+                            red: '#EF4444',
+                            redDark: '#DC2626',
+                            white: '#FFFFFF',
+                            muted: '#94A3B8'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --font-scale: 1;
+        }
+        html {
+            font-size: calc(16px * var(--font-scale));
+            scroll-behavior: smooth;
+        }
+        body {
+            background-color: #040609;
+            color: #FFFFFF;
+            -webkit-tap-highlight-color: rgba(245, 158, 11, 0.35);
+            overflow-x: hidden;
+        }
+        *:focus-visible {
+            outline: 3px solid #FBBF24;
+            outline-offset: 2px;
+        }
+        canvas.game-board {
+            display: block;
+            width: 100%;
+            touch-action: manipulation;
+        }
+        @keyframes s13FadeUp {
+            from { opacity: 0; transform: translateY(16px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes s13PulseRing {
+            0%, 100% { transform: scale(1); opacity: 0.75; }
+            50% { transform: scale(1.08); opacity: 0.35; }
+        }
+        .animate-s13-fade {
+            animation: s13FadeUp 0.65s ease-out forwards;
+        }
+        .animate-s13-ring {
+            animation: s13PulseRing 2.4s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased bg-s13-black text-white selection:bg-amber-500 selection:text-s13-black">
+
+    <!-- =========================================================
+         PANTALLA ANIMADA DE BIENVENIDA
+         ========================================================= -->
+    <div id="welcome-splash" role="dialog" aria-modal="true" aria-labelledby="splash-title" class="fixed inset-0 z-50 bg-s13-black flex flex-col items-center justify-center px-5 py-8 transition-opacity duration-500">
+        <div class="max-w-lg w-full text-center space-y-6 animate-s13-fade">
+            <div class="relative mx-auto w-28 h-28 flex items-center justify-center">
+                <div class="absolute inset-0 rounded-3xl border-2 border-amber-400/70 animate-s13-ring" aria-hidden="true"></div>
+                <div class="absolute inset-2 rounded-2xl border border-red-500/70" aria-hidden="true"></div>
+                <div class="relative w-20 h-20 rounded-2xl bg-s13-panel border-2 border-s13-blue flex items-center justify-center shadow-2xl">
+                    <span class="font-mono font-extrabold text-3xl text-amber-400">Σ13</span>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <span class="inline-block text-xs font-mono font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400 text-amber-300">
+                    Espacio Abierto · Eje 13
+                </span>
+                <h1 id="splash-title" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+                    Bienvenido a <span class="text-amber-400">SIGMA-13</span>
+                </h1>
+                <p class="text-sm sm:text-base text-s13-muted max-w-md mx-auto leading-relaxed">
+                    Mini-juego rítmico, mini órgano didáctico, calculadora, infografías descargables y audios en un entorno dinámico de alto contraste.
+                </p>
+            </div>
+
+            <div class="bg-s13-panel border border-amber-500/50 rounded-2xl px-4 py-3 inline-block">
+                <span class="font-mono text-sm sm:text-base font-bold text-amber-400">
+                    S(n) = 13 × (F(n+2) - 1)
+                </span>
+            </div>
+
+            <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button type="button" onclick="dismissSplash(true)" class="w-full sm:w-auto bg-gradient-to-r from-s13-blue via-amber-500 to-red-600 hover:opacity-95 text-white font-extrabold px-7 py-3.5 rounded-2xl text-base shadow-lg transition flex items-center justify-center gap-2">
+                    <i class="ph-fill ph-arrow-circle-right text-2xl"></i>
+                    <span>Entrar al Estudio</span>
+                </button>
+                <button type="button" onclick="playSplashTone()" class="w-full sm:w-auto bg-s13-panel hover:border-amber-400 border border-s13-border text-white font-bold px-5 py-3.5 rounded-2xl text-sm transition flex items-center justify-center gap-2">
+                    <i class="ph-fill ph-waveform text-xl text-amber-400"></i>
+                    <span>Escuchar Pulso 741 Hz</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notificación Toast -->
+    <div id="toast-container" role="status" aria-live="polite" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-11/12 max-w-md pointer-events-none transition-all duration-300 opacity-0 translate-y-[-1rem]">
+        <div class="bg-s13-panel border-2 border-amber-400 text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3">
+            <i class="ph-fill ph-check-circle text-amber-400 text-2xl shrink-0"></i>
+            <p id="toast-message" class="text-sm sm:text-base font-medium leading-snug"></p>
+        </div>
+    </div>
+
+    <!-- Cabecera Superior Fija -->
+    <header class="sticky top-0 z-40 bg-s13-black/95 backdrop-blur-md border-b border-amber-500/40 px-4 py-3">
+        <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-xl bg-s13-panel border-2 border-amber-400 flex items-center justify-center text-amber-400 font-mono font-extrabold text-xl shrink-0 shadow">
+                    Σ13
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg font-extrabold tracking-tight leading-none text-white truncate">SIGMA-13</span>
+                        <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-gradient-to-r from-amber-500 to-red-600 text-white shrink-0">ESTUDIO</span>
+                    </div>
+                    <p class="text-xs text-s13-muted mt-1 truncate">Juego · Órgano · Infografías · Audios</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="global-stop-btn" onclick="stopAllAudio()" aria-label="Silenciar sonido" class="hidden items-center gap-1.5 bg-red-600 hover:bg-red-700 text-white font-bold px-3 py-2 rounded-xl text-xs transition">
+                    <i class="ph-fill ph-stop-circle text-lg"></i>
+                    <span>Silenciar</span>
+                </button>
+                <button type="button" onclick="shareStudioLink()" aria-label="Compartir aplicación" class="flex items-center gap-1.5 bg-s13-blue hover:bg-s13-blueDark text-white font-bold px-3.5 py-2 rounded-xl text-xs transition">
+                    <i class="ph-bold ph-share-network text-lg text-amber-300"></i>
+                    <span>Compartir</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal con Desplazamiento Activo -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 pt-5 pb-28">
+
+        <!-- =========================================================
+             1. MINI-JUEGO: "PULSO 13 · SINCRONÍA DORADA"
+             ========================================================= -->
+        <section id="view-juego" class="space-y-5" aria-labelledby="heading-juego">
+            <div class="bg-s13-panel border border-amber-500/40 rounded-2xl p-4 sm:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <span class="text-xs font-mono uppercase tracking-wider text-amber-400 font-bold">Mini-Juego Interactivo · Sonido Aislado</span>
+                        <h2 id="heading-juego" class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">
+                            Pulso 13 · Sincronía Dorada
+                        </h2>
+                        <p class="text-sm text-s13-muted mt-1">
+                            Pulsa cuando el haz cruce el <strong class="text-red-400">Nodo Eje 13</strong> o un <strong class="text-amber-300">Nodo Dorado S(n)</strong>.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 self-start sm:self-center">
+                        <div role="group" aria-label="Duración de partida" class="flex items-center bg-s13-black border border-s13-border rounded-xl p-1 text-xs font-mono font-bold">
+                            <button type="button" onclick="setGameDuration(0)" data-dur="0" class="dur-btn px-2.5 py-1.5 rounded-lg bg-amber-500 text-s13-black transition">Continuo</button>
+                            <button type="button" onclick="setGameDuration(30)" data-dur="30" class="dur-btn px-2.5 py-1.5 rounded-lg text-white hover:text-amber-300 transition">30s</button>
+                            <button type="button" onclick="setGameDuration(60)" data-dur="60" class="dur-btn px-2.5 py-1.5 rounded-lg text-white hover:text-amber-300 transition">60s</button>
+                            <button type="button" onclick="setGameDuration(90)" data-dur="90" class="dur-btn px-2.5 py-1.5 rounded-lg text-white hover:text-amber-300 transition">90s</button>
+                        </div>
+                        <button type="button" id="btn-audio-guide" onclick="toggleAudioGuide()" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-amber-400/50 bg-s13-black text-white hover:border-amber-400 transition flex items-center gap-1.5">
+                            <i class="ph-fill ph-speaker-high text-amber-400 text-base"></i>
+                            <span id="label-audio-guide">Guía Audio: ON</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Marcadores del Juego -->
+                <div class="grid grid-cols-4 gap-2 sm:gap-3 mb-4">
+                    <div class="bg-s13-black border border-s13-blue rounded-2xl p-2.5 sm:p-3 text-center">
+                        <span class="text-[10px] sm:text-[11px] font-mono uppercase text-sky-400 block">Puntaje</span>
+                        <span id="game-score" class="font-mono text-xl sm:text-3xl font-extrabold text-white">0</span>
+                    </div>
+                    <div class="bg-s13-black border border-amber-400 rounded-2xl p-2.5 sm:p-3 text-center">
+                        <span class="text-[10px] sm:text-[11px] font-mono uppercase text-amber-400 block">Racha / φ</span>
+                        <span id="game-streak" class="font-mono text-xl sm:text-3xl font-extrabold text-amber-300">0 ×1.0</span>
+                    </div>
+                    <div class="bg-s13-black border border-sky-400 rounded-2xl p-2.5 sm:p-3 text-center">
+                        <span class="text-[10px] sm:text-[11px] font-mono uppercase text-sky-300 block">Tiempo</span>
+                        <span id="game-timer" class="font-mono text-xl sm:text-3xl font-extrabold text-white">∞</span>
+                    </div>
+                    <div class="bg-s13-black border border-red-500 rounded-2xl p-2.5 sm:p-3 text-center">
+                        <span class="text-[10px] sm:text-[11px] font-mono uppercase text-red-400 block">Récord</span>
+                        <span id="game-best" class="font-mono text-xl sm:text-3xl font-extrabold text-white">0</span>
+                    </div>
+                </div>
+
+                <!-- Tablero Circular en Canvas -->
+                <div class="relative bg-s13-black border-2 border-amber-500/60 rounded-2xl overflow-hidden">
+                    <canvas id="pulse-canvas" class="game-board h-[320px] sm:h-[370px]"></canvas>
+                </div>
+
+                <!-- Controles Fuera del Lienzo -->
+                <div class="mt-4 flex flex-col sm:flex-row gap-2.5">
+                    <button type="button" id="btn-start-game" onclick="startPulseGame()" class="flex-1 bg-s13-blue hover:bg-s13-blueDark text-white font-extrabold py-3.5 px-4 rounded-xl text-sm sm:text-base shadow-lg transition flex items-center justify-center gap-2">
+                        <i class="ph-fill ph-play-circle text-2xl text-amber-300"></i>
+                        <span id="label-start-game">Iniciar Partida</span>
+                    </button>
+                    <button type="button" id="btn-stop-game" onclick="stopPulseGame('Partida detenida. Sonido del juego silenciado.')" class="bg-red-600 hover:bg-red-700 text-white font-extrabold py-3.5 px-4 rounded-xl text-sm sm:text-base shadow-lg transition flex items-center justify-center gap-1.5">
+                        <i class="ph-fill ph-stop-circle text-2xl"></i>
+                        <span>Detener</span>
+                    </button>
+                    <button type="button" id="btn-tap-pulse" onclick="registerPulseTap()" class="flex-1 bg-gradient-to-r from-amber-500 to-red-600 hover:opacity-95 text-white font-extrabold py-3.5 px-4 rounded-xl text-sm sm:text-base shadow-lg transition flex items-center justify-center gap-2">
+                        <i class="ph-fill ph-hand-tap text-2xl"></i>
+                        <span>¡PULSAR AHORA!</span>
+                    </button>
+                    <button type="button" onclick="downloadScoreCardPNG()" class="bg-s13-black hover:border-amber-400 border border-s13-border text-white font-bold py-3.5 px-4 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                        <i class="ph-bold ph-download-simple text-lg text-amber-400"></i>
+                        <span>PNG</span>
+                    </button>
+                </div>
+
+                <p id="game-feedback" aria-live="polite" class="mt-3 text-sm text-center font-semibold text-amber-300 min-h-[1.25rem]">
+                    Listo para sincronizar. El sonido del juego solo suena durante tu partida activa.
+                </p>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             2. INFOGRAFÍAS SUBIDAS Y DESCARGABLES
+             ========================================================= -->
+        <section id="view-infografias" class="hidden space-y-5" aria-labelledby="heading-infografias">
+            <div class="bg-s13-panel border border-s13-border rounded-2xl p-5">
+                <span class="text-xs font-mono uppercase tracking-wider text-amber-400 font-bold">Galería Abierta · Subir y Descargar</span>
+                <h2 id="heading-infografias" class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">
+                    Infografías y Mapas Visuales
+                </h2>
+                <p class="text-sm text-s13-muted mt-1">
+                    Sube tus propias infografías con título y explicación. Cualquier visitante puede verlas y descargarlas al instante.
+                </p>
+
+                <!-- Formulario para subir infografía -->
+                <form onsubmit="handleInfographicUpload(event)" class="mt-4 bg-s13-black border border-amber-500/40 rounded-2xl p-4 space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="info-title" class="block text-xs font-mono uppercase text-amber-400 mb-1">Título de la Infografía</label>
+                            <input id="info-title" type="text" required placeholder="Ej. Mapa de Frecuencias 741 Hz" class="w-full bg-s13-panel border border-s13-border focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                        </div>
+                        <div>
+                            <label for="info-tag" class="block text-xs font-mono uppercase text-sky-400 mb-1">Etiqueta</label>
+                            <select id="info-tag" class="w-full bg-s13-panel border border-s13-border focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                                <option value="Concepto">Concepto</option>
+                                <option value="Explicación">Explicación</option>
+                                <option value="Herramienta">Herramienta</option>
+                                <option value="Frecuencia">Frecuencia</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="info-desc" class="block text-xs font-mono uppercase text-s13-muted mb-1">Nota o Explicación Breve</label>
+                        <input id="info-desc" type="text" placeholder="Describe qué muestra esta imagen..." class="w-full bg-s13-panel border border-s13-border focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                        <label class="flex-1 cursor-pointer bg-s13-panel hover:border-amber-400 border-2 border-dashed border-s13-border rounded-xl px-4 py-3 text-sm text-center text-white font-semibold flex items-center justify-center gap-2 transition">
+                            <i class="ph-bold ph-image text-xl text-amber-400"></i>
+                            <span id="info-file-label">Seleccionar Imagen (PNG, JPG, WebP)</span>
+                            <input id="info-file-input" type="file" accept="image/*" required onchange="updateInfoFileName(event)" class="hidden">
+                        </label>
+                        <button type="submit" class="bg-gradient-to-r from-s13-blue to-amber-500 hover:opacity-95 text-white font-extrabold px-5 py-3 rounded-xl text-sm transition shrink-0">
+                            Publicar Infografía
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Listado de Infografías -->
+                <div id="infographics-grid" class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             3. ESTUDIO: MINI ÓRGANO DIDÁCTICO + CALCULADORA + AUDIOS
+             ========================================================= -->
+        <section id="view-audios" class="hidden space-y-5" aria-labelledby="heading-estudio">
+
+            <!-- A) MINI ÓRGANO DIDÁCTICO CON SOSTENIDOS (#) Y BEMOLES (♭) -->
+            <div class="bg-s13-panel border border-amber-500/40 rounded-2xl p-4 sm:p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <span class="text-xs font-mono uppercase tracking-wider text-amber-400 font-bold">Instrumento Didáctico e Interactivo</span>
+                        <h2 id="heading-estudio" class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">
+                            Mini Órgano Frecuencial
+                        </h2>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="btn-organ-pulse" onclick="toggleOrganPulse()" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-red-500/60 bg-s13-black text-white hover:border-red-400 transition flex items-center gap-1.5">
+                            <i class="ph-fill ph-metronome text-red-400 text-base"></i>
+                            <span id="label-organ-pulse">Pulso Rítmico: OFF</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pantalla didáctica de nota, sostenido/bemol, frecuencia y pulso -->
+                <div class="bg-s13-black border border-amber-500/40 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3" aria-live="polite">
+                    <div>
+                        <span class="text-[11px] font-mono uppercase text-amber-400 block">Nota y Alteración</span>
+                        <span id="organ-note-display" class="text-xl sm:text-2xl font-extrabold text-white">Do (C4)</span>
+                    </div>
+                    <div class="sm:text-center">
+                        <span class="text-[11px] font-mono uppercase text-sky-400 block">Frecuencia</span>
+                        <span id="organ-freq-display" class="font-mono text-lg sm:text-xl font-extrabold text-amber-300">261.63 Hz</span>
+                    </div>
+                    <div class="sm:text-right">
+                        <span class="text-[11px] font-mono uppercase text-red-400 block">Pulso / Relación</span>
+                        <span id="organ-pulse-display" class="font-mono text-xs sm:text-sm font-bold text-white">Toca una tecla para iniciar</span>
+                    </div>
+                </div>
+
+                <!-- Teclado del Mini Órgano (8 teclas blancas + 5 negras #/♭) -->
+                <div class="bg-s13-black border border-s13-border rounded-2xl p-2.5 overflow-x-auto">
+                    <div id="organ-keyboard" class="relative h-44 min-w-[310px] w-full select-none flex gap-1"></div>
+                </div>
+            </div>
+
+            <!-- B) CALCULADORA INTEGRADA + S(n) -->
+            <div class="bg-s13-panel border border-s13-border rounded-2xl p-4 sm:p-5 space-y-4">
+                <div>
+                    <span class="text-xs font-mono uppercase tracking-wider text-sky-400 font-bold">Herramienta Matemática</span>
+                    <h3 class="text-lg sm:text-xl font-extrabold text-white mt-0.5">Calculadora y Secuencia S(n)</h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Calculadora estándar -->
+                    <div class="bg-s13-black border border-s13-border rounded-2xl p-3.5 space-y-2.5">
+                        <div class="bg-s13-panel border border-s13-border rounded-xl px-3.5 py-2.5 text-right font-mono">
+                            <span id="calc-expr" class="text-xs text-s13-muted block min-h-[1rem]">0</span>
+                            <span id="calc-display" class="text-2xl font-extrabold text-amber-300 break-all">0</span>
+                        </div>
+                        <div class="grid grid-cols-4 gap-1.5 font-mono font-bold text-sm">
+                            <button type="button" onclick="calcClear()" class="py-2.5 rounded-xl bg-red-600/80 hover:bg-red-600 text-white">C</button>
+                            <button type="button" onclick="calcBackspace()" class="py-2.5 rounded-xl bg-s13-panel border border-s13-border text-white hover:border-amber-400">⌫</button>
+                            <button type="button" onclick="calcAppend('/')" class="py-2.5 rounded-xl bg-s13-panel border border-s13-border text-amber-400 hover:border-amber-400">÷</button>
+                            <button type="button" onclick="calcAppend('*')" class="py-2.5 rounded-xl bg-s13-panel border border-s13-border text-amber-400 hover:border-amber-400">×</button>
+
+                            <button type="button" onclick="calcAppend('7')" class="py-2.5 rounded-xl bg-s13-panel border border-s13-border text-white hover:border-s13-blue">7</button>
+                            <button type="button" onclick="calcAppend('8')" class="py-2.5 rounded-xl bg-s13-panel border border-s13-border text-white hover:border-s13-blue">8</button>
+                            <button type="button" onclick="calcAppend('9')" class="py-2.5 rounded-xl bg-s13-panel border border-s13-border text-white hover:border-s13-blue">9</button>
+                            <button type="button" onclick="calcAppend('-')" class="py-2.5 rounded-xl bg-s13-panel border border-s13-border text-amber-400 hover:border-amber-400">−</button>
+
+                            <button type="button" onclick="calcAppend('4')" class="py-2.5 rounded-xl bg-s13-panel border border-s13-border text-white hover:border-s13-blue">4</button>
+                            <button type="button" onclick="calcAppend('5')" class="py-2.5 rounded-xl bg-s13-panel border border-s13-border text-white hover:border-s13-blue">5</button>
+                            <button type="button" onclick="calcAppend('6')" class="py-2.5 rounded-xl bg-s13-panel border border-s13-border text-white hover:border-s13-blue">6</button>
+                            <button type="button" onclick="calcAppend('+')" class="py-2.5 rounded-xl bg-s13-panel border border-s13-border text-amber-400 hover:border-amber-400">+</button>
+
+                            <button type="button" onclick="calcAppend('1')" class="py-2.5 rounded-xl bg-s13-panel border border-s13-border text-white hover:border-s13-blue">1</button>
+                            <button type="button" onclick="calcAppend('2')" class="py-2.5 rounded-xl bg-s13-panel border border-s13-border text-white hover:border-s13-blue">2</button>
+                            <button type="button" onclick="calcAppend('3')" class="py-2.5 rounded-xl bg-s13-panel border border-s13-border text-white hover:border-s13-blue">3</button>
+                            <button type="button" onclick="calcAppend('13')" class="py-2.5 rounded-xl bg-s13-blue text-white font-extrabold hover:bg-s13-blueDark">13</button>
+
+                            <button type="button" onclick="calcAppend('0')" class="col-span-2 py-2.5 rounded-xl bg-s13-panel border border-s13-border text-white hover:border-s13-blue">0</button>
+                            <button type="button" onclick="calcAppend('.')" class="py-2.5 rounded-xl bg-s13-panel border border-s13-border text-white hover:border-s13-blue">.</button>
+                            <button type="button" onclick="calcEvaluate()" class="py-2.5 rounded-xl bg-amber-400 text-s13-black font-extrabold hover:bg-amber-300">=</button>
+                        </div>
+                    </div>
+
+                    <!-- Calculadora Sigma-13 S(n) -->
+                    <div class="bg-s13-black border border-amber-500/40 rounded-2xl p-4 flex flex-col justify-between space-y-3">
+                        <div>
+                            <span class="text-xs font-mono uppercase text-amber-400 font-bold">Secuencia S(n) = 13 × (F(n+2) - 1)</span>
+                            <div class="flex items-center gap-2 mt-2">
+                                <button type="button" onclick="stepSigmaN(-1)" class="w-11 h-11 rounded-xl bg-s13-blue text-white font-bold text-lg">-</button>
+                                <input id="sigma-n-input" type="number" min="0" max="60" value="6" oninput="computeSigmaStep()" class="flex-1 text-center font-mono text-xl font-extrabold bg-s13-panel border border-s13-border rounded-xl py-2 text-white">
+                                <button type="button" onclick="stepSigmaN(1)" class="w-11 h-11 rounded-xl bg-s13-blue text-white font-bold text-lg">+</button>
+                            </div>
+                        </div>
+
+                        <div class="bg-s13-panel border border-s13-border rounded-xl p-3">
+                            <span class="text-xs text-s13-muted block">Valor Exacto S(n)</span>
+                            <span id="sigma-sn-val" class="font-mono text-2xl font-extrabold text-amber-300 break-all">260</span>
+                            <span id="sigma-sn-fac" class="font-mono text-xs text-sky-400 block mt-1">= 13 × 20 · Cociente φ: 1.666667</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="playPureTone(137, 'Base 137 Hz', 1.2)" class="py-2 rounded-xl bg-s13-panel border border-s13-border hover:border-amber-400 font-mono text-xs font-bold text-white">137 Hz</button>
+                            <button type="button" onclick="playPureTone(369, 'Eje 369 Hz', 1.2)" class="py-2 rounded-xl bg-s13-panel border border-s13-border hover:border-amber-400 font-mono text-xs font-bold text-white">369 Hz</button>
+                            <button type="button" onclick="playPureTone(741, 'Madre 741 Hz', 1.2)" class="py-2 rounded-xl bg-s13-panel border border-amber-400 font-mono text-xs font-bold text-amber-300">741 Hz</button>
+                            <button type="button" onclick="playPureTone(963, 'Armónico 963 Hz', 1.2)" class="py-2 rounded-xl bg-s13-panel border border-s13-border hover:border-red-400 font-mono text-xs font-bold text-white">963 Hz</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- C) BIBLIOTECA DE AUDIOS (EXPLICACIONES, CONCEPTOS, HERRAMIENTAS) -->
+            <div class="bg-s13-panel border border-s13-border rounded-2xl p-4 sm:p-5 space-y-4">
+                <div>
+                    <span class="text-xs font-mono uppercase tracking-wider text-red-400 font-bold">Audios y Explicaciones</span>
+                    <h3 class="text-lg sm:text-xl font-extrabold text-white mt-0.5">Subir y Escuchar Audios</h3>
+                    <p class="text-sm text-s13-muted mt-1">
+                        Sube audios etiquetados como <strong class="text-amber-300">Explicación</strong>, <strong class="text-sky-400">Concepto</strong>, <strong class="text-red-400">Herramienta</strong> o <strong class="text-white">Frecuencia</strong>.
+                    </p>
+                </div>
+
+                <!-- Reproductor Activo -->
+                <div id="audio-player-card" class="hidden bg-s13-black border-2 border-amber-400 rounded-2xl p-4 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span id="active-audio-cat" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded bg-amber-500 text-s13-black">EXPLICACIÓN</span>
+                        <span class="text-xs font-mono text-sky-400">Reproduciendo</span>
+                    </div>
+                    <p id="active-audio-title" class="font-bold text-base text-white truncate">Título del audio</p>
+                    <audio id="main-audio-element" controls class="w-full h-11 rounded-lg"></audio>
+                </div>
+
+                <!-- Formulario para subir audio -->
+                <form onsubmit="handleAudioTrackUpload(event)" class="bg-s13-black border border-s13-border rounded-2xl p-4 space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="audio-title-input" class="block text-xs font-mono uppercase text-amber-400 mb-1">Título del Audio</label>
+                            <input id="audio-title-input" type="text" required placeholder="Ej. Explicación del Eje 13" class="w-full bg-s13-panel border border-s13-border focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                        </div>
+                        <div>
+                            <label for="audio-cat-input" class="block text-xs font-mono uppercase text-sky-400 mb-1">Categoría</label>
+                            <select id="audio-cat-input" class="w-full bg-s13-panel border border-s13-border focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                                <option value="Explicación">Explicación</option>
+                                <option value="Concepto">Concepto</option>
+                                <option value="Herramienta">Herramienta</option>
+                                <option value="Frecuencia">Frecuencia</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="audio-note-input" class="block text-xs font-mono uppercase text-s13-muted mb-1">Descripción o Guía de Escucha</label>
+                        <input id="audio-note-input" type="text" placeholder="¿Qué contiene este audio?" class="w-full bg-s13-panel border border-s13-border focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white">
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                        <label class="flex-1 cursor-pointer bg-s13-panel hover:border-amber-400 border-2 border-dashed border-s13-border rounded-xl px-4 py-3 text-sm text-center text-white font-semibold flex items-center justify-center gap-2 transition">
+                            <i class="ph-bold ph-microphone-stage text-xl text-red-400"></i>
+                            <span id="audio-file-label">Seleccionar Archivo de Audio (MP3, WAV, M4A, OGG)</span>
+                            <input id="audio-file-input" type="file" accept="audio/*" required onchange="updateAudioFileName(event)" class="hidden">
+                        </label>
+                        <button type="submit" class="bg-gradient-to-r from-amber-500 to-red-600 hover:opacity-95 text-white font-extrabold px-5 py-3 rounded-xl text-sm transition shrink-0">
+                            Añadir Audio
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Filtros por categoría -->
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="filterAudios('Todos')" class="audio-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-s13-black">Todos</button>
+                    <button type="button" onclick="filterAudios('Explicación')" class="audio-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-s13-black border border-s13-border text-white">Explicación</button>
+                    <button type="button" onclick="filterAudios('Concepto')" class="audio-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-s13-black border border-s13-border text-white">Concepto</button>
+                    <button type="button" onclick="filterAudios('Herramienta')" class="audio-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-s13-black border border-s13-border text-white">Herramienta</button>
+                    <button type="button" onclick="filterAudios('Frecuencia')" class="audio-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-s13-black border border-s13-border text-white">Frecuencia</button>
+                </div>
+
+                <div id="audios-list" class="space-y-2.5"></div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             4. AJUSTES DE ACCESIBILIDAD Y LECTURA
+             ========================================================= -->
+        <section id="view-ajustes" class="hidden space-y-5" aria-labelledby="heading-ajustes">
+            <div class="bg-s13-panel border border-s13-border rounded-2xl p-5 space-y-5">
+                <div>
+                    <h2 id="heading-ajustes" class="text-xl font-extrabold text-white flex items-center gap-2">
+                        <i class="ph-duotone ph-sliders text-amber-400 text-2xl"></i>
+                        Ajustes de Lectura y Bienvenida
+                    </h2>
+                    <p class="text-sm text-s13-muted mt-1">Configura el tamaño de texto cómodo para cualquier pantalla.</p>
+                </div>
+
+                <div class="bg-s13-black border border-s13-border rounded-2xl p-4">
+                    <span class="font-bold text-sm block text-white mb-2.5">Tamaño de Letra</span>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" onclick="setScale(1)" class="py-2.5 px-3 rounded-xl bg-s13-blue text-white font-bold text-xs sm:text-sm">Normal (100%)</button>
+                        <button type="button" onclick="setScale(1.15)" class="py-2.5 px-3 rounded-xl bg-s13-panel border border-s13-border hover:border-amber-400 text-white font-bold text-sm">Grande (115%)</button>
+                        <button type="button" onclick="setScale(1.3)" class="py-2.5 px-3 rounded-xl bg-s13-panel border border-s13-border hover:border-amber-400 text-white font-bold text-base">Extra (130%)</button>
+                    </div>
+                </div>
+
+                <div class="bg-s13-black border border-amber-500/40 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <span class="font-bold text-sm block text-white">Animación de Bienvenida</span>
+                        <span class="text-xs text-s13-muted">Vuelve a mostrar la portada animada de entrada cuando quieras.</span>
+                    </div>
+                    <button type="button" onclick="openSplashAgain()" class="bg-gradient-to-r from-s13-blue to-amber-500 text-white font-bold px-4 py-2.5 rounded-xl text-sm shrink-0">
+                        Ver Bienvenida
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Barra de Navegación Inferior -->
+    <nav aria-label="Navegación principal" class="fixed bottom-0 inset-x-0 z-40 bg-s13-panel/95 backdrop-blur-md border-t border-s13-border px-2 py-1.5">
+        <div class="max-w-4xl mx-auto grid grid-cols-4 gap-1.5">
+            <button type="button" onclick="switchTab('juego')" data-tab="juego" class="tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl bg-gradient-to-r from-s13-blue to-amber-500 text-white font-bold shadow-md">
+                <i class="ph-fill ph-game-controller text-xl"></i>
+                <span class="text-xs mt-0.5 truncate">Juego</span>
+            </button>
+            <button type="button" onclick="switchTab('infografias')" data-tab="infografias" class="tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-s13-muted hover:text-white">
+                <i class="ph ph-image-square text-xl"></i>
+                <span class="text-xs mt-0.5 truncate">Infografías</span>
+            </button>
+            <button type="button" onclick="switchTab('audios')" data-tab="audios" class="tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-s13-muted hover:text-white">
+                <i class="ph ph-headphones text-xl"></i>
+                <span class="text-xs mt-0.5 truncate">Estudio</span>
+            </button>
+            <button type="button" onclick="switchTab('ajustes')" data-tab="ajustes" class="tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-s13-muted hover:text-white">
+                <i class="ph ph-sliders text-xl"></i>
+                <span class="text-xs mt-0.5 truncate">Ajustes</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Modal Ampliado de Infografía -->
+    <div id="info-modal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onclick="closeInfoModal()">
+        <div class="bg-s13-panel border-2 border-amber-400 rounded-2xl max-w-2xl w-full p-4 space-y-3" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between">
+                <h3 id="modal-info-title" class="font-extrabold text-lg text-white truncate">Infografía</h3>
+                <button type="button" onclick="closeInfoModal()" class="text-s13-muted hover:text-white p-1">
+                    <i class="ph-bold ph-x text-2xl"></i>
+                </button>
+            </div>
+            <img id="modal-info-img" src="" alt="Vista ampliada de infografía" class="w-full max-h-[65vh] object-contain rounded-xl bg-s13-black">
+            <p id="modal-info-desc" class="text-sm text-s13-muted"></p>
+            <div class="flex justify-end">
+                <a id="modal-info-download" href="#" download="infografia-sigma13.png" class="bg-amber-400 hover:bg-amber-300 text-s13-black font-extrabold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2">
+                    <i class="ph-bold ph-download-simple text-lg"></i>
+                    <span>Descargar Imagen</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           NOTIFICACIONES Y NAVEGACIÓN ENTRE PESTAÑAS
+           ========================================================= */
+        let toastTimer;
+        function notify(msg) {
+            const box = document.getElementById('toast-container');
+            document.getElementById('toast-message').textContent = msg;
+            box.classList.remove('opacity-0', 'translate-y-[-1rem]', 'pointer-events-none');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('opacity-0', 'translate-y-[-1rem]', 'pointer-events-none');
+            }, 3000);
+        }
+
+        const tabs = ['juego', 'infografias', 'audios', 'ajustes'];
+        let currentActiveTab = 'juego';
+
+        function switchTab(tabName) {
+            currentActiveTab = tabName;
+            if (tabName !== 'juego' && gameRunning) {
+                stopPulseGame('Juego detenido al cambiar de sección.');
+            }
+            tabs.forEach(t => {
+                const viewEl = document.getElementById(`view-${t}`);
+                if (viewEl) viewEl.classList.toggle('hidden', t !== tabName);
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                const active = btn.getAttribute('data-tab') === tabName;
+                btn.className = active
+                    ? 'tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl bg-gradient-to-r from-s13-blue to-amber-500 text-white font-bold shadow-md'
+                    : 'tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-s13-muted hover:text-white';
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (tabName === 'juego') resizePulseCanvas();
+        }
+
+        /* =========================================================
+           BIENVENIDA ANIMADA Y MOTOR DE AUDIO WEB
+           ========================================================= */
+        function dismissSplash(showNotice = false) {
+            const splash = document.getElementById('welcome-splash');
+            splash.classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => splash.classList.add('hidden'), 450);
+            if (showNotice) notify('Bienvenido a SIGMA-13 Estudio Abierto');
+        }
+
+        function openSplashAgain() {
+            const splash = document.getElementById('welcome-splash');
+            splash.classList.remove('hidden', 'pointer-events-none');
+            requestAnimationFrame(() => splash.classList.remove('opacity-0'));
+        }
+
+        function playSplashTone() {
+            playPureTone(741, 'Pulso de bienvenida 741 Hz', 1.4);
+        }
+
+        let audioCtx = null;
+        let activeOsc = null;
+        let activeGain = null;
+        let audioGuideEnabled = true;
+
+        function ensureAudioCtx() {
+            if (!audioCtx) {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new Ctx();
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playPureTone(hz, label = '', durationSec = 0) {
+            ensureAudioCtx();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(hz, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.2, audioCtx.currentTime + 0.03);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+
+            if (durationSec > 0) {
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + durationSec);
+                osc.stop(audioCtx.currentTime + durationSec + 0.02);
+                if (label) notify(label);
+            } else {
+                activeOsc = osc;
+                activeGain = gain;
+            }
+        }
+
+        function toggleAudioGuide() {
+            audioGuideEnabled = !audioGuideEnabled;
+            document.getElementById('label-audio-guide').textContent = audioGuideEnabled ? 'Guía Audio: ON' : 'Guía Audio: OFF';
+            notify(audioGuideEnabled ? 'Guía sonora del juego activada' : 'Guía sonora del juego silenciada');
+        }
+
+        function stopAllAudio() {
+            if (activeOsc) {
+                try {
+                    activeGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.08);
+                    activeOsc.stop(audioCtx.currentTime + 0.09);
+                } catch (e) {}
+                activeOsc = null;
+            }
+            const player = document.getElementById('main-audio-element');
+            if (player && !player.paused) player.pause();
+
+            const stopBtn = document.getElementById('global-stop-btn');
+            stopBtn.classList.add('hidden');
+            stopBtn.classList.remove('flex');
+            stopOrganPulseTimer();
+        }
+
+        /* =========================================================
+           MINI-JUEGO: "PULSO 13 · SINCRONÍA DORADA"
+           ========================================================= */
+        const pulseCanvas = document.getElementById('pulse-canvas');
+        const pulseCtx = pulseCanvas.getContext('2d');
+
+        let gameRunning = false;
+        let gameDurationSec = 0;
+        let gameRemainingSec = 0;
+        let gameScore = 0;
+        let gameStreak = 0;
+        let gameBest = parseInt(localStorage.getItem('sigma13_estudio_best') || '0', 10);
+        let waveAngle = -Math.PI / 2;
+        let activeTargets = [13, 3, 8];
+        let lastFrameTime = 0;
+        let lastTickNode = -1;
+        let waveRipple = 0;
+        let lastHitColor = '#FBBF24';
+
+        const gameNodeFreqs = [137, 156, 260, 293, 369, 429, 523, 594, 666, 702, 741, 963, 1144, 1557];
+
+        function setGameDuration(sec) {
+            gameDurationSec = sec;
+            document.querySelectorAll('.dur-btn').forEach(btn => {
+                const val = parseInt(btn.getAttribute('data-dur'), 10);
+                btn.className = val === sec
+                    ? 'dur-btn px-2.5 py-1.5 rounded-lg bg-amber-500 text-s13-black transition'
+                    : 'dur-btn px-2.5 py-1.5 rounded-lg text-white hover:text-amber-300 transition';
+            });
+            if (!gameRunning) {
+                document.getElementById('game-timer').textContent = sec === 0 ? '∞' : `${sec}s`;
+            }
+            notify(sec === 0 ? 'Modo continuo seleccionado' : `Tiempo de partida fijado en ${sec} segundos`);
+        }
+
+        function stopPulseGame(reason = 'Partida detenida.') {
+            gameRunning = false;
+            lastTickNode = -1;
+            document.getElementById('label-start-game').textContent = 'Iniciar Partida';
+            document.getElementById('game-feedback').textContent = reason;
+            drawPulseScene();
+        }
+
+        function resizePulseCanvas() {
+            if (!pulseCanvas) return;
+            const rect = pulseCanvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            pulseCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+            pulseCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+            pulseCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            drawPulseScene();
+        }
+
+        function updateScoreboard() {
+            document.getElementById('game-score').textContent = gameScore;
+            const mult = (1 + Math.min(gameStreak, 12) * 0.1).toFixed(1);
+            document.getElementById('game-streak').textContent = `${gameStreak} ×${mult}`;
+            if (gameScore > gameBest) {
+                gameBest = gameScore;
+                localStorage.setItem('sigma13_estudio_best', String(gameBest));
+            }
+            document.getElementById('game-best').textContent = gameBest;
+        }
+
+        function startPulseGame() {
+            ensureAudioCtx();
+            gameRunning = true;
+            gameScore = 0;
+            gameStreak = 0;
+            gameRemainingSec = gameDurationSec;
+            document.getElementById('game-timer').textContent = gameDurationSec === 0 ? '∞' : `${Math.ceil(gameRemainingSec)}s`;
+            waveAngle = -Math.PI / 2;
+            pickNewTargets();
+            updateScoreboard();
+            document.getElementById('label-start-game').textContent = 'Reiniciar';
+            document.getElementById('game-feedback').textContent = '¡Sincroniza! Pulsa en el Nodo 13 (rojo) o en los nodos dorados.';
+            lastFrameTime = performance.now();
+            requestAnimationFrame(gameLoop);
+        }
+
+        function pickNewTargets() {
+            const pool = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+            const a = pool[Math.floor(Math.random() * pool.length)];
+            let b = pool[Math.floor(Math.random() * pool.length)];
+            if (b === a) b = ((a % 12) + 1);
+            activeTargets = [13, a, b];
+        }
+
+        function gameLoop(now) {
+            if (!gameRunning || currentActiveTab !== 'juego') return;
+            const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+            lastFrameTime = now;
+
+            if (gameDurationSec > 0) {
+                gameRemainingSec -= dt;
+                if (gameRemainingSec <= 0) {
+                    gameRemainingSec = 0;
+                    document.getElementById('game-timer').textContent = '0s';
+                    if (currentActiveTab === 'juego') playPureTone(523.25, '', 0.25);
+                    stopPulseGame(`⏱ ¡Tiempo cumplido! Puntaje final: ${gameScore} pts.`);
+                    return;
+                }
+                document.getElementById('game-timer').textContent = `${Math.ceil(gameRemainingSec)}s`;
+            }
+
+            const speed = 1.45 + Math.min(gameStreak, 10) * 0.08;
+            waveAngle += speed * dt;
+            if (waveAngle > Math.PI * 1.5) waveAngle -= Math.PI * 2;
+
+            const norm = ((waveAngle + Math.PI / 2) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+            const nodeIdx = Math.floor((norm / (Math.PI * 2)) * 13);
+            if (nodeIdx !== lastTickNode) {
+                lastTickNode = nodeIdx;
+                if (audioGuideEnabled && gameRunning && currentActiveTab === 'juego') {
+                    const isTarget = activeTargets.includes(nodeIdx === 0 ? 13 : nodeIdx);
+                    playPureTone(isTarget ? 741 : 260, '', 0.045);
+                }
+            }
+
+            if (waveRipple > 0) waveRipple = Math.max(0, waveRipple - dt * 2.1);
+            drawPulseScene();
+            requestAnimationFrame(gameLoop);
+        }
+
+        function registerPulseTap() {
+            if (currentActiveTab !== 'juego') return;
+            if (!gameRunning) {
+                startPulseGame();
+                return;
+            }
+            ensureAudioCtx();
+
+            let bestDiff = 999;
+            let matchedNode = 13;
+
+            activeTargets.forEach(targetNum => {
+                const idx = targetNum === 13 ? 0 : targetNum;
+                const targetAngle = -Math.PI / 2 + (idx / 13) * Math.PI * 2;
+                let diff = Math.abs(waveAngle - targetAngle);
+                if (diff > Math.PI) diff = Math.PI * 2 - diff;
+                if (diff < bestDiff) {
+                    bestDiff = diff;
+                    matchedNode = targetNum;
+                }
+            });
+
+            const feedback = document.getElementById('game-feedback');
+            if (bestDiff <= 0.34) {
+                gameStreak += 1;
+                const mult = 1 + Math.min(gameStreak, 12) * 0.1;
+                const bonus13 = matchedNode === 13 ? 13 : 0;
+                const points = Math.round(13 * mult) + bonus13;
+                gameScore += points;
+                waveRipple = 1;
+                lastHitColor = matchedNode === 13 ? '#EF4444' : '#FBBF24';
+                const hz = gameNodeFreqs[matchedNode % gameNodeFreqs.length];
+                playPureTone(hz, '', 0.28);
+                feedback.textContent = matchedNode === 13
+                    ? `★ ¡NODO EJE 13 EN ROJO! +${points} pts · ${hz} Hz`
+                    : `¡Sincronía Dorada en Nodo ${matchedNode}! +${points} pts · ${hz} Hz`;
+                pickNewTargets();
+                updateScoreboard();
+            } else {
+                gameStreak = 0;
+                playPureTone(137, '', 0.16);
+                feedback.textContent = 'Fuera de fase (racha reiniciada). Espera el cruce exacto del haz.';
+                updateScoreboard();
+            }
+        }
+
+        function drawPulseScene() {
+            if (!pulseCanvas) return;
+            const w = pulseCanvas.getBoundingClientRect().width;
+            const h = pulseCanvas.getBoundingClientRect().height;
+            const cx = w / 2;
+            const cy = h / 2;
+            const radius = Math.max(45, Math.min(w, h) * 0.34);
+
+            pulseCtx.clearRect(0, 0, w, h);
+            pulseCtx.fillStyle = '#040609';
+            pulseCtx.fillRect(0, 0, w, h);
+
+            pulseCtx.strokeStyle = 'rgba(245, 158, 11, 0.22)';
+            pulseCtx.lineWidth = 2;
+            pulseCtx.beginPath();
+            pulseCtx.arc(cx, cy, radius + 16, 0, Math.PI * 2);
+            pulseCtx.stroke();
+
+            pulseCtx.strokeStyle = '#1B2E4B';
+            pulseCtx.lineWidth = 3;
+            pulseCtx.beginPath();
+            pulseCtx.arc(cx, cy, radius, 0, Math.PI * 2);
+            pulseCtx.stroke();
+
+            if (waveRipple > 0) {
+                pulseCtx.strokeStyle = lastHitColor;
+                pulseCtx.globalAlpha = waveRipple * 0.75;
+                pulseCtx.lineWidth = 4;
+                pulseCtx.beginPath();
+                pulseCtx.arc(cx, cy, radius + (1 - waveRipple) * 38, 0, Math.PI * 2);
+                pulseCtx.stroke();
+                pulseCtx.globalAlpha = 1;
+            }
+
+            for (let i = 0; i < 13; i++) {
+                const nodeNum = i === 0 ? 13 : i;
+                const ang = -Math.PI / 2 + (i / 13) * Math.PI * 2;
+                const nx = cx + Math.cos(ang) * radius;
+                const ny = cy + Math.sin(ang) * radius;
+                const isTarget = activeTargets.includes(nodeNum);
+                const isNode13 = nodeNum === 13;
+
+                pulseCtx.beginPath();
+                pulseCtx.arc(nx, ny, isNode13 ? 16 : (isTarget ? 14 : 9), 0, Math.PI * 2);
+                if (isNode13) {
+                    pulseCtx.fillStyle = '#DC2626';
+                    pulseCtx.strokeStyle = '#FBBF24';
+                    pulseCtx.lineWidth = 3;
+                } else if (isTarget) {
+                    pulseCtx.fillStyle = '#D97706';
+                    pulseCtx.strokeStyle = '#FDE68A';
+                    pulseCtx.lineWidth = 3;
+                } else {
+                    pulseCtx.fillStyle = '#0B111E';
+                    pulseCtx.strokeStyle = '#0284C7';
+                    pulseCtx.lineWidth = 2;
+                }
+                pulseCtx.fill();
+                pulseCtx.stroke();
+
+                pulseCtx.fillStyle = '#FFFFFF';
+                pulseCtx.font = isTarget ? 'bold 12px "JetBrains Mono", monospace' : '10px "JetBrains Mono", monospace';
+                pulseCtx.textAlign = 'center';
+                pulseCtx.textBaseline = 'middle';
+                pulseCtx.fillText(String(nodeNum), nx, ny);
+            }
+
+            const px = cx + Math.cos(waveAngle) * radius;
+            const py = cy + Math.sin(waveAngle) * radius;
+
+            pulseCtx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+            pulseCtx.lineWidth = 2.5;
+            pulseCtx.beginPath();
+            pulseCtx.moveTo(cx, cy);
+            pulseCtx.lineTo(px, py);
+            pulseCtx.stroke();
+
+            pulseCtx.beginPath();
+            pulseCtx.arc(px, py, 10, 0, Math.PI * 2);
+            pulseCtx.fillStyle = '#38BDF8';
+            pulseCtx.fill();
+            pulseCtx.lineWidth = 2.5;
+            pulseCtx.strokeStyle = '#FBBF24';
+            pulseCtx.stroke();
+
+            pulseCtx.fillStyle = '#FBBF24';
+            pulseCtx.font = 'bold 21px "JetBrains Mono", monospace';
+            pulseCtx.textAlign = 'center';
+            pulseCtx.textBaseline = 'middle';
+            pulseCtx.fillText('Σ13', cx, cy - 6);
+
+            pulseCtx.fillStyle = '#94A3B8';
+            pulseCtx.font = '11px Inter, sans-serif';
+            pulseCtx.fillText(gameRunning ? 'PULSA EN EL NODO' : 'TOCA PARA JUGAR', cx, cy + 14);
+        }
+
+        if (pulseCanvas) {
+            pulseCanvas.addEventListener('click', registerPulseTap);
+        }
+
+        function downloadScoreCardPNG() {
+            const c = document.createElement('canvas');
+            c.width = 1080;
+            c.height = 1080;
+            const ctx = c.getContext('2d');
+
+            ctx.fillStyle = '#040609';
+            ctx.fillRect(0, 0, 1080, 1080);
+            ctx.strokeStyle = '#F59E0B';
+            ctx.lineWidth = 10;
+            ctx.strokeRect(36, 36, 1008, 1008);
+
+            ctx.fillStyle = '#EF4444';
+            ctx.fillRect(80, 76, 150, 48);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = 'bold 26px "JetBrains Mono", monospace';
+            ctx.fillText('SIGMA-13', 96, 109);
+
+            ctx.fillStyle = '#FBBF24';
+            ctx.font = 'bold 34px "JetBrains Mono", monospace';
+            ctx.fillText('PULSO 13 · MARCADOR DE SINCRONÍA', 80, 185);
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = 'bold 124px "JetBrains Mono", monospace';
+            ctx.fillText(`${gameScore} PTS`, 80, 355);
+
+            ctx.fillStyle = '#0B111E';
+            ctx.fillRect(80, 420, 920, 230);
+            ctx.strokeStyle = '#0284C7';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(80, 420, 920, 230);
+
+            ctx.fillStyle = '#FBBF24';
+            ctx.font = 'bold 38px Inter, sans-serif';
+            ctx.fillText(`Racha actual: ${gameStreak}`, 120, 505);
+            ctx.fillStyle = '#38BDF8';
+            ctx.fillText(`Récord personal: ${gameBest} pts`, 120, 580);
+
+            ctx.fillStyle = '#94A3B8';
+            ctx.font = '28px Inter, sans-serif';
+            ctx.fillText('SIGMA-13 Estudio Abierto · Frecuencias y Eje 13', 80, 960);
+
+            const link = document.createElement('a');
+            link.download = `pulso13-marcador-${gameScore}.png`;
+            link.href = c.toDataURL('image/png');
+            link.click();
+            notify(`Marcador guardado: pulso13-marcador-${gameScore}.png`);
+        }
+
+        /* =========================================================
+           MINI ÓRGANO DIDÁCTICO (NOTAS, # / ♭ Y PULSOS / Hz)
+           ========================================================= */
+        const whiteKeys = [
+            { note: 'Do (C4)', short: 'Do', hz: 261.63, pulse: '13 × 20.12 · Base Octava (Paso 1)' },
+            { note: 'Re (D4)', short: 'Re', hz: 293.66, pulse: 'Paso 3 · Armónico 2ª Mayor' },
+            { note: 'Mi (E4)', short: 'Mi', hz: 329.63, pulse: 'Paso 5 · Proporción 5:4' },
+            { note: 'Fa (F4)', short: 'Fa', hz: 349.23, pulse: 'Paso 6 · Cuarta Justa' },
+            { note: 'Sol (G4)', short: 'Sol', hz: 392.00, pulse: 'Paso 8 · Quinta Justa (3:2)' },
+            { note: 'La (A4)', short: 'La', hz: 440.00, pulse: 'Paso 10 · Referencia 440 Hz' },
+            { note: 'Si (B4)', short: 'Si', hz: 493.88, pulse: 'Paso 12 · Umbral de Octava' },
+            { note: 'Do (C5 · 13ª)', short: 'Do 13', hz: 523.25, pulse: '★ Paso 13 · Cierre y Renacimiento' }
+        ];
+
+        const blackKeys = [
+            { note: 'Do♯ / Re♭', hz: 277.18, pulse: 'Alteración 2 · Semitono Cromático', afterWhite: 0 },
+            { note: 'Re♯ / Mi♭', hz: 311.13, pulse: 'Alteración 4 · Tercera Menor', afterWhite: 1 },
+            { note: 'Fa♯ / Sol♭', hz: 369.99, pulse: 'Alteración 7 · Cercano a 369 Hz', afterWhite: 3 },
+            { note: 'Sol♯ / La♭', hz: 415.30, pulse: 'Alteración 9 · Sexta Menor', afterWhite: 4 },
+            { note: 'La♯ / Si♭', hz: 466.16, pulse: 'Alteración 11 · Séptima Menor', afterWhite: 5 }
+        ];
+
+        let organPulseTimer = null;
+        let lastOrganKey = whiteKeys[0];
+
+        function buildOrganKeyboard() {
+            const board = document.getElementById('organ-keyboard');
+            if (!board) return;
+            board.innerHTML = '';
+
+            whiteKeys.forEach((k, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.setAttribute('aria-label', `Nota ${k.note}, ${k.hz} hercios`);
+                const is13 = idx === 7;
+                btn.className = is13
+                    ? 'flex-1 h-full bg-gradient-to-b from-amber-100 to-amber-300 hover:from-amber-200 hover:to-amber-400 active:bg-amber-400 text-s13-black border-2 border-red-500 rounded-b-xl rounded-t-md flex flex-col justify-end items-center pb-2.5 px-1 transition shadow'
+                    : 'flex-1 h-full bg-white hover:bg-sky-50 active:bg-amber-200 text-s13-black border border-slate-300 rounded-b-xl rounded-t-md flex flex-col justify-end items-center pb-2.5 px-1 transition shadow';
+                btn.innerHTML = `
+                    <span class="font-extrabold text-xs sm:text-sm">${k.short}</span>
+                    <span class="font-mono text-[10px] text-slate-700 mt-0.5">${Math.round(k.hz)}Hz</span>
+                `;
+                btn.addEventListener('click', () => triggerOrganKey(k));
+                board.appendChild(btn);
+            });
+
+            const whiteWidthPct = 100 / whiteKeys.length;
+            blackKeys.forEach(k => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.setAttribute('aria-label', `Alteración ${k.note}, ${k.hz} hercios`);
+                const leftPct = (k.afterWhite + 1) * whiteWidthPct - (whiteWidthPct * 0.32);
+                const widthPct = whiteWidthPct * 0.64;
+                btn.style.left = `calc(${leftPct}% + 6px)`;
+                btn.style.width = `calc(${widthPct}% - 4px)`;
+                btn.className = 'absolute top-2 h-[58%] z-10 bg-s13-black hover:bg-red-700 active:bg-amber-500 text-white border-2 border-amber-400 rounded-b-lg flex flex-col items-center justify-end pb-1.5 px-0.5 transition shadow-md';
+                btn.innerHTML = `
+                    <span class="font-mono text-[9px] leading-tight text-amber-300 font-bold text-center whitespace-pre-line">${k.note.replace(' / ', '\n')}</span>
+                `;
+                btn.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    triggerOrganKey(k);
+                });
+                board.appendChild(btn);
+            });
+        }
+
+        function triggerOrganKey(k) {
+            lastOrganKey = k;
+            document.getElementById('organ-note-display').textContent = k.note;
+            document.getElementById('organ-freq-display').textContent = `${k.hz} Hz`;
+            document.getElementById('organ-pulse-display').textContent = k.pulse;
+            playOrganVoice(k.hz, 0.55);
+        }
+
+        function playOrganVoice(hz, duration = 0.55) {
+            ensureAudioCtx();
+            const now = audioCtx.currentTime;
+            const osc1 = audioCtx.createOscillator();
+            const osc2 = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc1.type = 'triangle';
+            osc2.type = 'sine';
+            osc1.frequency.setValueAtTime(hz, now);
+            osc2.frequency.setValueAtTime(hz * 2, now);
+
+            const subGain = audioCtx.createGain();
+            subGain.gain.setValueAtTime(0.25, now);
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.22, now + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+            osc1.connect(gain);
+            osc2.connect(subGain);
+            subGain.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc1.start(now);
+            osc2.start(now);
+            osc1.stop(now + duration + 0.02);
+            osc2.stop(now + duration + 0.02);
+        }
+
+        function toggleOrganPulse() {
+            if (organPulseTimer) {
+                stopOrganPulseTimer();
+                notify('Pulso rítmico del órgano detenido');
+            } else {
+                ensureAudioCtx();
+                playOrganVoice(lastOrganKey.hz, 0.25);
+                organPulseTimer = setInterval(() => {
+                    playOrganVoice(lastOrganKey.hz, 0.22);
+                }, 461);
+                document.getElementById('label-organ-pulse').textContent = 'Pulso Rítmico: ON (130 BPM)';
+                notify('Pulso rítmico activo a 130 BPM (13 × 10)');
+            }
+        }
+
+        function stopOrganPulseTimer() {
+            if (organPulseTimer) {
+                clearInterval(organPulseTimer);
+                organPulseTimer = null;
+            }
+            const lbl = document.getElementById('label-organ-pulse');
+            if (lbl) lbl.textContent = 'Pulso Rítmico: OFF';
+        }
+
+        /* =========================================================
+           CALCULADORA ESTÁNDAR + CALCULADORA SIGMA-13 S(n)
+           ========================================================= */
+        let calcBuffer = '';
+
+        function calcAppend(token) {
+            if (calcBuffer.length > 28) return;
+            calcBuffer += token;
+            document.getElementById('calc-display').textContent = calcBuffer;
+        }
+
+        function calcClear() {
+            calcBuffer = '';
+            document.getElementById('calc-expr').textContent = '0';
+            document.getElementById('calc-display').textContent = '0';
+        }
+
+        function calcBackspace() {
+            calcBuffer = calcBuffer.slice(0, -1);
+            document.getElementById('calc-display').textContent = calcBuffer || '0';
+        }
+
+        function calcEvaluate() {
+            if (!calcBuffer) return;
+            try {
+                if (!/^[0-9+\-*/.() ]+$/.test(calcBuffer)) {
+                    throw new Error('Expresión inválida');
+                }
+                const result = Function(`"use strict"; return (${calcBuffer})`)();
+                if (!isFinite(result)) throw new Error('Error matemático');
+                const formatted = Number.isInteger(result) ? String(result) : String(Number(result.toFixed(6)));
+                document.getElementById('calc-expr').textContent = `${calcBuffer} =`;
+                document.getElementById('calc-display').textContent = formatted;
+                calcBuffer = formatted;
+            } catch (e) {
+                document.getElementById('calc-display').textContent = 'Error';
+                calcBuffer = '';
+            }
+        }
+
+        const fibSeq = [0n, 1n];
+        for (let i = 2; i <= 65; i++) {
+            fibSeq[i] = fibSeq[i - 1] + fibSeq[i - 2];
+        }
+
+        function getSigmaVal(n) {
+            if (n <= 0) return 0n;
+            return 13n * (fibSeq[n + 2] - 1n);
+        }
+
+        function stepSigmaN(delta) {
+            const el = document.getElementById('sigma-n-input');
+            const next = Math.max(0, Math.min(60, (parseInt(el.value, 10) || 0) + delta));
+            el.value = next;
+            computeSigmaStep();
+        }
+
+        function computeSigmaStep() {
+            let n = parseInt(document.getElementById('sigma-n-input').value, 10);
+            if (isNaN(n) || n < 0) n = 0;
+            if (n > 60) n = 60;
+
+            const sn = getSigmaVal(n);
+            const fac = fibSeq[n + 2] - 1n;
+            const phiStr = n > 1
+                ? (Number((sn * 100000000n) / getSigmaVal(n - 1)) / 100000000).toFixed(6)
+                : 'Base';
+
+            document.getElementById('sigma-sn-val').textContent = sn.toString();
+            document.getElementById('sigma-sn-fac').textContent = `= 13 × ${fac.toString()} · Cociente φ: ${phiStr}`;
+        }
+
+        /* =========================================================
+           INFOGRAFÍAS SUBIDAS Y DESCARGABLES (CON PERSISTENCIA LOCAL)
+           ========================================================= */
+        function createDefaultInfographicURL(title, subtitle, line1, line2) {
+            const c = document.createElement('canvas');
+            c.width = 900;
+            c.height = 600;
+            const ctx = c.getContext('2d');
+
+            ctx.fillStyle = '#040609';
+            ctx.fillRect(0, 0, 900, 600);
+            ctx.strokeStyle = '#F59E0B';
+            ctx.lineWidth = 8;
+            ctx.strokeRect(24, 24, 852, 552);
+
+            ctx.fillStyle = '#EF4444';
+            ctx.fillRect(54, 54, 140, 42);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = 'bold 22px "JetBrains Mono", monospace';
+            ctx.fillText('SIGMA-13', 68, 82);
+
+            ctx.fillStyle = '#FBBF24';
+            ctx.font = 'bold 36px Inter, sans-serif';
+            ctx.fillText(title, 54, 165);
+
+            ctx.fillStyle = '#38BDF8';
+            ctx.font = 'bold 24px "JetBrains Mono", monospace';
+            ctx.fillText(subtitle, 54, 225);
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '22px Inter, sans-serif';
+            ctx.fillText(line1, 54, 310);
+            ctx.fillText(line2, 54, 360);
+
+            ctx.fillStyle = '#94A3B8';
+            ctx.font = '18px "JetBrains Mono", monospace';
+            ctx.fillText('SIGMA-13 ESTUDIO ABIERTO · DESCARGA LIBRE', 54, 530);
+
+            return c.toDataURL('image/png');
+        }
+
+        const builtInInfographics = [
+            {
+                id: 'def-1',
+                title: 'Fórmula Central Sigma-13',
+                tag: 'Concepto',
+                desc: 'S(n) = 13 × (F(n+2) - 1). El 13 permanece invariable mientras la secuencia converge hacia φ ≈ 1.618034.',
+                dataUrl: createDefaultInfographicURL(
+                    '¿Qué es Sigma-13?',
+                    'S(n) = 13 × (F(n+2) - 1)',
+                    '• Términos: 0, 13, 26, 52, 91, 156, 260, 429...',
+                    '• Múltiplos de 13² = 169 cada 7 pasos (n = 5, 12, 19...)'
+                )
+            },
+            {
+                id: 'def-2',
+                title: 'Mapa Sonoro y Frecuencias',
+                tag: 'Frecuencia',
+                desc: 'Relación entre las frecuencias base (137, 369, 741, 963 Hz) y los términos directos de la secuencia.',
+                dataUrl: createDefaultInfographicURL(
+                    'Frecuencias y Escala',
+                    '137 · 369 · 741 · 963 Hz',
+                    '• 741 Hz = 3 × 13 × 19 (Frecuencia Madre)',
+                    '• 12 semitonos cromáticos + 1 paso de octava (13)'
+                )
+            }
+        ];
+
+        function getStoredInfographics() {
+            try {
+                const raw = localStorage.getItem('sigma13_custom_infographics');
+                const custom = raw ? JSON.parse(raw) : [];
+                return [...custom, ...builtInInfographics];
+            } catch (e) {
+                return [...builtInInfographics];
+            }
+        }
+
+        function updateInfoFileName(e) {
+            const file = e.target.files && e.target.files[0];
+            if (file) {
+                document.getElementById('info-file-label').textContent = file.name;
+            }
+        }
+
+        function handleInfographicUpload(e) {
+            e.preventDefault();
+            const title = document.getElementById('info-title').value.trim();
+            const tag = document.getElementById('info-tag').value;
+            const desc = document.getElementById('info-desc').value.trim() || 'Infografía compartida en Sigma-13 Estudio.';
+            const fileInput = document.getElementById('info-file-input');
+            const file = fileInput.files && fileInput.files[0];
+
+            if (!title || !file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                const newItem = {
+                    id: 'info-' + Date.now(),
+                    title,
+                    tag,
+                    desc,
+                    dataUrl: ev.target.result
+                };
+                try {
+                    const existing = JSON.parse(localStorage.getItem('sigma13_custom_infographics') || '[]');
+                    existing.unshift(newItem);
+                    localStorage.setItem('sigma13_custom_infographics', JSON.stringify(existing));
+                } catch (err) {
+                    notify('Imagen cargada en sesión actual (memoria llena para guardado permanente).');
+                }
+                e.target.reset();
+                document.getElementById('info-file-label').textContent = 'Seleccionar Imagen (PNG, JPG, WebP)';
+                renderInfographics();
+                notify('Infografía publicada y lista para descargar');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function renderInfographics() {
+            const grid = document.getElementById('infographics-grid');
+            if (!grid) return;
+            const items = getStoredInfographics();
+
+            grid.innerHTML = items.map(item => `
+                <article class="bg-s13-black border border-s13-border hover:border-amber-400/70 rounded-2xl overflow-hidden flex flex-col justify-between transition">
+                    <div>
+                        <div class="relative aspect-[3/2] bg-s13-panel overflow-hidden cursor-pointer" onclick="openInfoModal('${item.id}')">
+                            <img src="${item.dataUrl}" alt="${item.title}" class="w-full h-full object-cover">
+                            <span class="absolute top-2.5 left-2.5 text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-md bg-amber-500 text-s13-black">${item.tag}</span>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-extrabold text-base text-white">${item.title}</h3>
+                            <p class="text-xs text-s13-muted mt-1 leading-relaxed">${item.desc}</p>
+                        </div>
+                    </div>
+                    <div class="px-4 pb-4 flex items-center gap-2">
+                        <button type="button" onclick="openInfoModal('${item.id}')" class="flex-1 bg-s13-panel hover:border-sky-400 border border-s13-border text-white font-bold py-2 px-3 rounded-xl text-xs transition">
+                            Ver Grande
+                        </button>
+                        <a href="${item.dataUrl}" download="${item.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png" class="flex-1 bg-s13-blue hover:bg-s13-blueDark text-white font-bold py-2 px-3 rounded-xl text-xs text-center transition flex items-center justify-center gap-1">
+                            <i class="ph-bold ph-download-simple"></i> Descargar
+                        </a>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function openInfoModal(id) {
+            const item = getStoredInfographics().find(x => x.id === id);
+            if (!item) return;
+            document.getElementById('modal-info-title').textContent = item.title;
+            document.getElementById('modal-info-img').src = item.dataUrl;
+            document.getElementById('modal-info-desc').textContent = item.desc;
+            const dl = document.getElementById('modal-info-download');
+            dl.href = item.dataUrl;
+            dl.download = `${item.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
+            document.getElementById('info-modal').classList.remove('hidden');
+        }
+
+        function closeInfoModal() {
+            document.getElementById('info-modal').classList.add('hidden');
+        }
+
+        /* =========================================================
+           AUDIOS SUBIDOS (EXPLICACIONES, CONCEPTOS, HERRAMIENTAS)
+           ========================================================= */
+        const uploadedAudios = [];
+        let activeAudioFilter = 'Todos';
+
+        function updateAudioFileName(e) {
+            const file = e.target.files && e.target.files[0];
+            if (file) {
+                document.getElementById('audio-file-label').textContent = file.name;
+            }
+        }
+
+        function handleAudioTrackUpload(e) {
+            e.preventDefault();
+            const title = document.getElementById('audio-title-input').value.trim();
+            const category = document.getElementById('audio-cat-input').value;
+            const note = document.getElementById('audio-note-input').value.trim() || 'Audio cargado en Sigma-13 Estudio.';
+            const fileInput = document.getElementById('audio-file-input');
+            const file = fileInput.files && fileInput.files[0];
+
+            if (!title || !file) return;
+
+            const url = URL.createObjectURL(file);
+            uploadedAudios.unshift({
+                id: 'aud-' + Date.now(),
+                title,
+                category,
+                note,
+                url,
+                fileName: file.name
+            });
+
+            e.target.reset();
+            document.getElementById('audio-file-label').textContent = 'Seleccionar Archivo de Audio (MP3, WAV, M4A, OGG)';
+            renderAudiosList();
+            playAudioItem(uploadedAudios[0].id);
+            notify(`Audio "${title}" listo para escuchar`);
+        }
+
+        function filterAudios(cat) {
+            activeAudioFilter = cat;
+            document.querySelectorAll('.audio-filter-btn').forEach(btn => {
+                const isSel = btn.textContent.trim() === cat;
+                btn.className = isSel
+                    ? 'audio-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-s13-black'
+                    : 'audio-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-s13-black border border-s13-border text-white';
+            });
+            renderAudiosList();
+        }
+
+        function renderAudiosList() {
+            const list = document.getElementById('audios-list');
+            if (!list) return;
+
+            const filtered = activeAudioFilter === 'Todos'
+                ? uploadedAudios
+                : uploadedAudios.filter(a => a.category === activeAudioFilter);
+
+            if (filtered.length === 0) {
+                list.innerHTML = `
+                    <div class="bg-s13-black border border-s13-border rounded-2xl p-4 text-center text-sm text-s13-muted">
+                        Aún no hay audios en esta categoría. Sube arriba tus explicaciones, conceptos o herramientas sonoras.
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = filtered.map(a => `
+                <div class="bg-s13-black border border-s13-border hover:border-amber-400/60 rounded-2xl p-3.5 flex items-center justify-between gap-3 transition">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-s13-blue text-white">${a.category}</span>
+                            <span class="text-xs text-s13-muted truncate">${a.fileName}</span>
+                        </div>
+                        <p class="font-bold text-sm sm:text-base text-white truncate mt-1">${a.title}</p>
+                        <p class="text-xs text-s13-muted truncate">${a.note}</p>
+                    </div>
+                    <button type="button" onclick="playAudioItem('${a.id}')" class="bg-amber-400 hover:bg-amber-300 text-s13-black font-extrabold px-3.5 py-2 rounded-xl text-xs shrink-0 flex items-center gap-1">
+                        <i class="ph-fill ph-play"></i> Escuchar
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function playAudioItem(id) {
+            const item = uploadedAudios.find(x => x.id === id);
+            if (!item) return;
+
+            stopAllAudio();
+            const card = document.getElementById('audio-player-card');
+            const player = document.getElementById('main-audio-element');
+            document.getElementById('active-audio-cat').textContent = item.category.toUpperCase();
+            document.getElementById('active-audio-title').textContent = item.title;
+
+            card.classList.remove('hidden');
+            player.src = item.url;
+            player.play();
+
+            const stopBtn = document.getElementById('global-stop-btn');
+            stopBtn.classList.remove('hidden');
+            stopBtn.classList.add('flex');
+        }
+
+        /* =========================================================
+           AJUSTES, COMPARTIR Y MANIFIESTO PWA
+           ========================================================= */
+        function setScale(s) {
+            document.documentElement.style.setProperty('--font-scale', s);
+            notify(`Tamaño de letra ajustado al ${Math.round(s * 100)}%`);
+        }
+
+        function shareStudioLink() {
+            const text = 'Explora SIGMA-13 Estudio Abierto: mini-juego Pulso 13, mini órgano didáctico, infografías y audios.';
+            const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(text + '\n' + window.location.href)}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
+
+        function initManifest() {
+            const manifest = {
+                name: 'SIGMA-13 Estudio Abierto',
+                short_name: 'SIGMA-13',
+                start_url: window.location.href,
+                display: 'standalone',
+                background_color: '#040609',
+                theme_color: '#040609',
+                icons: [{
+                    src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23040609'/%3E%3Crect x='32' y='32' width='448' height='448' rx='88' fill='none' stroke='%23F59E0B' stroke-width='24'/%3E%3Ctext x='256' y='312' text-anchor='middle' fill='%23FBBF24' font-family='monospace' font-weight='bold' font-size='176'%3E%CE%A313%3C/text%3E%3C/svg%3E",
+                    sizes: '512x512',
+                    type: 'image/svg+xml',
+                    purpose: 'any maskable'
+                }]
+            };
+            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+            const link = document.getElementById('pwa-manifest-link');
+            if (link) link.href = URL.createObjectURL(blob);
+        }
+
+        window.addEventListener('resize', () => {
+            if (!document.getElementById('view-juego').classList.contains('hidden')) resizePulseCanvas();
+        });
+
+        window.onload = function() {
+            initManifest();
+            updateScoreboard();
+            resizePulseCanvas();
+            buildOrganKeyboard();
+            computeSigmaStep();
+            renderInfographics();
+            renderAudiosList();
+        };
+    </script>
+</body>
+</html>
+
+
